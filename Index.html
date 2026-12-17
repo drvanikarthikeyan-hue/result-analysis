@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infosys FDP - AM Jain College</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) CDN for parsing Excel & CSV files -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js & DataLabels Plugin CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <!-- ExcelJS CDN for exporting .xlsx with embedded images & styling -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#1A2E66',
+              dark: '#122048',
+              light: '#2A438C',
+              soft: '#EEF2FA'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F6FA;
+      color: #1E293B;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Drag-and-drop highlight */
+    .drop-zone-active {
+      border-color: #1A2E66 !important;
+      background-color: #EEF2FA !important;
+    }
+
+    /* Clean Print / PDF styling */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+      }
+      .print-header {
+        background: #1A2E66 !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      table {
+        font-size: 11px !important;
+      }
+      th, td {
+        padding: 6px 8px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header & Branding -->
+  <header class="print-header bg-navy text-white shadow-md border-b border-navy-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Logo + College & Department Titles -->
+        <div class="flex items-center gap-4">
+          <div id="logoWrapper" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-sm shrink-0 overflow-hidden border border-slate-200">
+            <!-- Default stylized SVG crest placeholder -->
+            <img id="collegeLogoImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23ffffff'/%3E%3Cpath d='M50 18 L82 34 L50 50 L18 34 Z' fill='%231A2E66'/%3E%3Cpath d='M26 40 V62 C26 70 37 78 50 78 C63 78 74 70 74 62 V40 L50 52 Z' fill='%23E15B64' opacity='0.9'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%23ffffff'/%3E%3Ctext x='50' y='92' font-family='Arial,sans-serif' font-size='11' font-weight='bold' text-anchor='middle' fill='%231A2E66'%3ESHASUN%3C/text%3E%3C/svg%3E" alt="College Logo" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <p class="text-xs sm:text-sm font-medium tracking-wide text-blue-200 uppercase">
+              Shri Shankarlal Sundarbai Shasun Jain College for Women
+            </p>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-0.5 leading-tight">
+              Infosys FDP - AM Jain College
+            </h1>
+            <p id="headerSubtitle" class="text-xs sm:text-sm font-medium text-blue-100 mt-0.5">
+              University Result Analysis
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Actions: Upload Logo, Export CSV/Excel & Print -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <label for="logoUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium border border-white/20 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Upload Logo
+          </label>
+          <input id="logoUploadInput" type="file" accept="image/*" class="hidden" />
+
+          <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white text-navy hover:bg-slate-100 text-xs sm:text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            CSV
+          </button>
+
+          <button id="exportExcelBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Excel (.xlsx)
+          </button>
+
+          <button id="printPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Print / PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. Separated Configuration Card Boxes -->
+    <div class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Box 1: Upload Excel File (Separate Bordered Card) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-navy text-white flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">Box 1 — Upload Excel File</h2>
+              <p class="text-xs text-slate-500">Upload .xlsx, .xls, or .csv marks sheet</p>
+            </div>
+          </div>
+          <span id="activeDatasetBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-navy-soft text-navy border border-blue-200 shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-navy"></span>
+            Sample Data: I_BCA_ISEM_25
+          </span>
+        </div>
+
+        <div class="p-5 flex-1 flex flex-col gap-4">
+          <div id="dropZone" class="flex-1 min-h-[140px] border-2 border-dashed border-slate-300 rounded-xl bg-slate-50/70 p-4 flex flex-col items-center justify-center text-center cursor-pointer hover:border-navy hover:bg-navy-soft/40 transition">
+            <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            <div class="w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-navy mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">Click to browse or drag &amp; drop</p>
+            <p class="text-xs text-slate-500 mt-0.5">Supports multi-column University marks sheets &amp; summaries</p>
+            <p id="uploadedFileName" class="text-xs font-medium text-navy mt-2 hidden truncate max-w-full px-2.5 py-1 bg-white rounded border border-blue-100"></p>
+          </div>
+
+          <!-- Editable Pass Condition Controls -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-navy mb-2">Pass Condition (Default: Ext ≥ 30 &amp; Total ≥ 40)</p>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="minExternalInput" class="block text-[11px] font-medium text-slate-600 mb-1">Min External Mark</label>
+                <input id="minExternalInput" type="number" min="0" max="100" value="30" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+              </div>
+              <div>
+                <label for="minTotalInput" class="block text-[11px] font-medium text-slate-600 mb-1">Min Total Mark</label>
+                <input id="minTotalInput" type="number" min="0" max="100" value="40" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Editable Department, Shift & Class Details -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-navy mb-2">Department, Shift &amp; Class Details</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="departmentNameInput" class="block text-[11px] font-medium text-slate-600 mb-1">Department Name</label>
+                <input id="departmentNameInput" type="text" value="" placeholder="e.g., BCA" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+              </div>
+              <div>
+                <label for="shiftInput" class="block text-[11px] font-medium text-slate-600 mb-1">Shift</label>
+                <input id="shiftInput" type="text" value="" placeholder="e.g., Shift II" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+              </div>
+              <div>
+                <label for="classNameInput" class="block text-[11px] font-medium text-slate-600 mb-1">Class</label>
+                <input id="classNameInput" type="text" value="" placeholder="e.g., I BCA (I Semester 2025)" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Box 2: Subject Code & Subject Name Mapping (Separate Bordered Card) -->
+      <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-navy text-white flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">Box 2 — Subject Code &amp; Subject Name Mapping</h2>
+              <p class="text-xs text-slate-500">Paired line-by-line (one code and one name per line)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="subjectCodesInput" class="text-[11px] font-bold uppercase tracking-wider text-navy">Subject Code</label>
+            <textarea id="subjectCodesInput" rows="12" class="w-full flex-1 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-xs font-mono text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy resize-none">100L1A
+100L1K
+100L1E
+100L1G
+100L1Z
+120E1B
+120C1A
+120C11
+100S1A
+100S1B
+120B1A
+120S1A</textarea>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="subjectNamesInput" class="text-[11px] font-bold uppercase tracking-wider text-navy">Subject Name</label>
+            <textarea id="subjectNamesInput" rows="12" class="w-full flex-1 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white px-3.5 py-2.5 text-xs font-mono text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy resize-none">Tamil
+French
+Hindi
+Sanskirt
+English
+Statistics I
+Python Programming
+Python Programming Lab
+Basic Tamil
+Advance Tamil
+FDC
+OFFICE AUTOMATION</textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Action Bar below both separate boxes -->
+    <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <p id="statusText" class="text-xs text-slate-500">
+        Showing pre-loaded sample data (I BCA Shift II, 50 students, 12 subjects). Edit condition/mappings or upload a file to analyze.
+      </p>
+      <div class="flex items-center gap-2.5">
+        <button id="resetSampleBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          Load Sample Data
+        </button>
+        <button id="runAnalysisBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Analyze Results
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Summary KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Students in Class -->
+      <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Students in Class</p>
+          <h3 id="kpiTotalStudents" class="text-3xl font-extrabold text-navy mt-1.5">50</h3>
+          <p id="kpiTotalSubjectsSub" class="text-xs text-slate-500 mt-1">Across 12 mapped subjects</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-navy-soft text-navy flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Overall Pass % -->
+      <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Overall Pass %</p>
+          <h3 id="kpiOverallPass" class="text-3xl font-extrabold text-navy mt-1.5">94.00%</h3>
+          <p id="kpiOverallCounts" class="text-xs text-slate-500 mt-1">329 / 350 subject entries</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 100% Pass Subjects -->
+      <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">100% Pass Rate</p>
+          <h3 id="kpiPerfectSubjects" class="text-3xl font-extrabold text-emerald-700 mt-1.5">6 of 12</h3>
+          <p class="text-xs text-emerald-600 font-medium mt-1">Subjects with zero failures</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Lowest Pass % Subject -->
+      <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+        <div class="min-w-0 pr-2">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lowest Pass % Subject</p>
+          <h3 id="kpiLowestPct" class="text-3xl font-extrabold text-rose-600 mt-1.5">86.00%</h3>
+          <p id="kpiLowestName" class="text-xs text-slate-600 font-medium mt-1 truncate" title="Python Programming">Python Programming</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Bar Chart -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-navy">Subject-Wise Pass Percentage (%)</h2>
+          <p class="text-xs text-slate-500">Visual comparison of pass rates across all mapped subjects</p>
+        </div>
+        <div class="flex items-center gap-4 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#1A2E66]"></span> Pass Percentage (%)</span>
+        </div>
+      </div>
+      <div class="relative w-full h-[320px] sm:h-[360px]">
+        <canvas id="passRateChart"></canvas>
+      </div>
+    </section>
+
+    <!-- 4. Detailed Result Analysis Table -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-navy">Detailed Subject-Wise Result Analysis</h2>
+          <p class="text-xs text-slate-500">Attendance, pass/fail distribution, mark range breakdown, and pass/fail percentages</p>
+        </div>
+
+        <!-- Filter / Search Box -->
+        <div class="relative w-full sm:w-72 no-print">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search subject name or code..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy transition" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[960px]">
+          <thead>
+            <tr class="bg-navy text-white text-xs uppercase tracking-wider">
+              <th class="py-3 px-4 font-semibold">Subject Code</th>
+              <th class="py-3 px-4 font-semibold">Subject Name</th>
+              <th class="py-3 px-2.5 text-center font-semibold">No. Attended</th>
+              <th class="py-3 px-2.5 text-center font-semibold">No. Passed</th>
+              <th class="py-3 px-2.5 text-center font-semibold">No. Failed</th>
+              <th class="py-3 px-2 text-center font-semibold">&ge;90</th>
+              <th class="py-3 px-2 text-center font-semibold">80 to 90</th>
+              <th class="py-3 px-2 text-center font-semibold">70-79%</th>
+              <th class="py-3 px-2 text-center font-semibold">60-69%</th>
+              <th class="py-3 px-2 text-center font-semibold">50-59%</th>
+              <th class="py-3 px-2 text-center font-semibold">40-49%</th>
+              <th class="py-3 px-3 text-center font-semibold">Pass %</th>
+              <th class="py-3 px-3 text-center font-semibold">Fail %</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody" class="divide-y divide-slate-200 text-sm text-slate-700">
+            <!-- Dynamically populated -->
+          </tbody>
+          <tfoot id="resultsTableFoot" class="bg-slate-50 border-t-2 border-slate-300 font-bold text-sm text-navy">
+            <!-- Dynamically populated totals -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Class Highlights (Matches Sheet 2 of Excel format) -->
+    <section class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex items-center gap-2.5 mb-4">
+        <div class="w-7 h-7 rounded-lg bg-navy text-white flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-navy">Class Highlights</h2>
+          <p class="text-xs text-slate-500">Summary of top-performing subjects and areas requiring remedial focus</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">100% Pass Rate Subjects</p>
+          <p id="hlPerfectSubjects" class="text-slate-700 mt-1 font-medium">French, Hindi, Sanskirt, Python Programming Lab, Basic Tamil, Advance Tamil</p>
+        </div>
+        <div class="p-4 rounded-xl bg-navy-soft/70 border border-blue-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-navy">Top-Scoring Subject (≥90)</p>
+          <p id="hlTopScoring" class="text-slate-700 mt-1 font-medium">Python Programming Lab (120C11) — 32 students scored ≥ 90</p>
+        </div>
+        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-rose-800">Lowest Pass Percentage</p>
+          <p id="hlLowestPass" class="text-slate-700 mt-1 font-medium">Python Programming (120C1A) — 86.00% (7 failures)</p>
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-800">Other Subjects Needing Focus</p>
+          <p id="hlOtherFocus" class="text-slate-700 mt-1 font-medium">Tamil (4 failures), English (4 failures), Statistics I (4 failures)</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="pageFooter" class="no-print max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400">
+    Shri Shankarlal Sundarbai Shasun Jain College for Women • University Result Analysis Dashboard
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // Pre-loaded default dataset (I BCA Shift II - I_BCA_ISEM_25)
+    const DEFAULT_DATA = [
+      { code: "100L1A", name: "Tamil", attended: 35, passed: 31, failed: 4, r90: 0, r80: 1, r70: 4, r60: 14, r50: 9, r40: 3 },
+      { code: "100L1K", name: "French", attended: 10, passed: 10, failed: 0, r90: 1, r80: 2, r70: 3, r60: 1, r50: 3, r40: 0 },
+      { code: "100L1E", name: "Hindi", attended: 2, passed: 2, failed: 0, r90: 0, r80: 1, r70: 1, r60: 0, r50: 0, r40: 0 },
+      { code: "100L1G", name: "Sanskirt", attended: 3, passed: 3, failed: 0, r90: 1, r80: 1, r70: 0, r60: 0, r50: 1, r40: 0 },
+      { code: "100L1Z", name: "English", attended: 50, passed: 46, failed: 4, r90: 0, r80: 0, r70: 0, r60: 19, r50: 16, r40: 11 },
+      { code: "120E1B", name: "Statistics I", attended: 50, passed: 46, failed: 4, r90: 7, r80: 8, r70: 7, r60: 9, r50: 11, r40: 4 },
+      { code: "120C1A", name: "Python Programming", attended: 50, passed: 43, failed: 7, r90: 0, r80: 3, r70: 12, r60: 12, r50: 12, r40: 4 },
+      { code: "120C11", name: "Python Programming Lab", attended: 50, passed: 50, failed: 0, r90: 32, r80: 13, r70: 5, r60: 0, r50: 0, r40: 0 },
+      { code: "100S1A", name: "Basic Tamil", attended: 5, passed: 5, failed: 0, r90: 3, r80: 2, r70: 0, r60: 0, r50: 0, r40: 0 },
+      { code: "100S1B", name: "Advance Tamil", attended: 10, passed: 10, failed: 0, r90: 0, r80: 0, r70: 0, r60: 3, r50: 3, r40: 4 },
+      { code: "120B1A", name: "FDC", attended: 50, passed: 49, failed: 1, r90: 1, r80: 4, r70: 16, r60: 12, r50: 16, r40: 0 },
+      { code: "120S1A", name: "OFFICE AUTOMATION", attended: 35, passed: 34, failed: 1, r90: 0, r80: 2, r70: 13, r60: 12, r50: 6, r40: 1 }
+    ];
+
+    // State
+    let currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let pendingFile = null;
+    let passRateChart = null;
+    let uploadedLogoDataUrl = null;
+    let uploadedLogoExt = 'png';
+
+    // Register Chart.js DataLabels plugin
+    Chart.register(ChartDataLabels);
+
+    // Helper: Show non-blocking toast notification
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-800',
+        error: 'bg-rose-700 text-white border-rose-800',
+        info: 'bg-navy text-white border-navy-dark'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2 transition-opacity duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Helper: Pair separate Subject Code and Subject Name textareas line-by-line
+    function getSubjectMapping() {
+      const codesEl = document.getElementById('subjectCodesInput');
+      const namesEl = document.getElementById('subjectNamesInput');
+      const codes = (codesEl ? codesEl.value : '').split('\n').map(s => s.trim().toUpperCase());
+      const names = (namesEl ? namesEl.value : '').split('\n').map(s => s.trim());
+      const map = {};
+      for (let i = 0; i < codes.length; i++) {
+        if (codes[i] && names[i]) {
+          map[codes[i]] = names[i];
+        }
+      }
+      return map;
+    }
+
+    // Helper: Get Department, Shift & Class metadata from inputs (no hardcoded defaults)
+    function getClassMeta() {
+      const dept = (document.getElementById('departmentNameInput').value || '').trim();
+      const shift = (document.getElementById('shiftInput').value || '').trim();
+      const cls = (document.getElementById('classNameInput').value || '').trim();
+      const parts = [dept, shift, cls].filter(Boolean);
+      const label = parts.length > 0 ? parts.join(' – ') : 'University Result Analysis';
+      return { dept, shift, cls, parts, label };
+    }
+
+    // Helper: Sync header subtitle and footer with Department, Shift & Class inputs
+    function updateBrandingText() {
+      const { parts, label } = getClassMeta();
+      const subtitleEl = document.getElementById('headerSubtitle');
+      if (subtitleEl) {
+        subtitleEl.textContent = label;
+      }
+      const footerEl = document.getElementById('pageFooter');
+      if (footerEl) {
+        footerEl.textContent = parts.length > 0
+          ? `Shri Shankarlal Sundarbai Shasun Jain College for Women • ${label} – University Result Analysis Dashboard`
+          : `Shri Shankarlal Sundarbai Shasun Jain College for Women • University Result Analysis Dashboard`;
+      }
+    }
+
+    // Helper: Compute Pass % and Fail % safely
+    function calculateMetrics(row) {
+      const attended = Number(row.attended) || 0;
+      const passed = Number(row.passed) || 0;
+      const failed = Number(row.failed) || Math.max(0, attended - passed);
+      const passPct = attended > 0 ? (passed / attended) * 100 : 0;
+      const failPct = attended > 0 ? (failed / attended) * 100 : 0;
+      return { ...row, attended, passed, failed, passPct, failPct };
+    }
+
+    // Render KPI Cards
+    function renderKPIs(data) {
+      const totalSubjects = data.length;
+      const totalAttended = data.reduce((sum, r) => sum + r.attended, 0);
+      const totalPassed = data.reduce((sum, r) => sum + r.passed, 0);
+      const maxClassStudents = data.reduce((max, r) => Math.max(max, r.attended), 0);
+      const overallPassPct = totalAttended > 0 ? (totalPassed / totalAttended) * 100 : 0;
+
+      const perfectCount = data.filter(r => r.attended > 0 && r.passPct === 100).length;
+      const validSubjects = data.filter(r => r.attended > 0);
+      const lowestSubject = validSubjects.length > 0
+        ? validSubjects.reduce((min, r) => r.passPct < min.passPct ? r : min, validSubjects[0])
+        : null;
+
+      document.getElementById('kpiTotalStudents').textContent = maxClassStudents;
+      document.getElementById('kpiTotalSubjectsSub').textContent = `Across ${totalSubjects} mapped subjects`;
+      document.getElementById('kpiOverallPass').textContent = `${overallPassPct.toFixed(2)}%`;
+      document.getElementById('kpiOverallCounts').textContent = `${totalPassed} / ${totalAttended} subject entries`;
+      document.getElementById('kpiPerfectSubjects').textContent = `${perfectCount} of ${totalSubjects}`;
+
+      if (lowestSubject) {
+        document.getElementById('kpiLowestPct').textContent = `${lowestSubject.passPct.toFixed(2)}%`;
+        const lowestNameEl = document.getElementById('kpiLowestName');
+        lowestNameEl.textContent = lowestSubject.name;
+        lowestNameEl.title = `${lowestSubject.code} — ${lowestSubject.name} (${lowestSubject.passPct.toFixed(2)}%)`;
+      } else {
+        document.getElementById('kpiLowestPct').textContent = '0.00%';
+        document.getElementById('kpiLowestName').textContent = 'N/A';
+      }
+    }
+
+    // Render Detailed Result Analysis Table
+    function renderTable(data, searchQuery = '') {
+      const tbody = document.getElementById('resultsTableBody');
+      const tfoot = document.getElementById('resultsTableFoot');
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = data.filter(row =>
+        row.code.toLowerCase().includes(q) || row.name.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="13" class="py-8 text-center text-slate-400 text-sm">
+              No subjects match "${searchQuery}". Try clearing the search filter.
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        let badgeClass = 'bg-rose-100 text-rose-800 border border-rose-200';
+        if (row.passPct === 100) {
+          badgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+        } else if (row.passPct >= 90) {
+          badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+        }
+
+        return `
+          <tr class="hover:bg-navy-soft/40 transition-colors">
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-navy">${row.code}</td>
+            <td class="py-3 px-4 font-medium text-slate-800">${row.name}</td>
+            <td class="py-3 px-2.5 text-center font-medium">${row.attended}</td>
+            <td class="py-3 px-2.5 text-center font-medium text-emerald-700">${row.passed}</td>
+            <td class="py-3 px-2.5 text-center font-medium ${row.failed > 0 ? 'text-rose-600' : 'text-slate-400'}">${row.failed}</td>
+            <td class="py-3 px-2 text-center">${row.r90}</td>
+            <td class="py-3 px-2 text-center">${row.r80}</td>
+            <td class="py-3 px-2 text-center">${row.r70}</td>
+            <td class="py-3 px-2 text-center">${row.r60}</td>
+            <td class="py-3 px-2 text-center">${row.r50}</td>
+            <td class="py-3 px-2 text-center">${row.r40}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}">
+                ${row.passPct.toFixed(2)}%
+              </span>
+            </td>
+            <td class="py-3 px-3 text-center text-xs font-medium ${row.failPct > 0 ? 'text-rose-600' : 'text-slate-400'}">
+              ${row.failPct.toFixed(2)}%
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Totals Row
+      const totals = filtered.reduce((acc, r) => {
+        acc.attended += r.attended;
+        acc.passed += r.passed;
+        acc.failed += r.failed;
+        acc.r90 += r.r90;
+        acc.r80 += r.r80;
+        acc.r70 += r.r70;
+        acc.r60 += r.r60;
+        acc.r50 += r.r50;
+        acc.r40 += r.r40;
+        return acc;
+      }, { attended: 0, passed: 0, failed: 0, r90: 0, r80: 0, r70: 0, r60: 0, r50: 0, r40: 0 });
+
+      const totalPassPct = totals.attended > 0 ? (totals.passed / totals.attended) * 100 : 0;
+      const totalFailPct = totals.attended > 0 ? (totals.failed / totals.attended) * 100 : 0;
+
+      tfoot.innerHTML = `
+        <tr>
+          <td class="py-3 px-4" colspan="2">Total / Overall (${filtered.length} Subjects)</td>
+          <td class="py-3 px-2.5 text-center">${totals.attended}</td>
+          <td class="py-3 px-2.5 text-center text-emerald-700">${totals.passed}</td>
+          <td class="py-3 px-2.5 text-center text-rose-600">${totals.failed}</td>
+          <td class="py-3 px-2 text-center">${totals.r90}</td>
+          <td class="py-3 px-2 text-center">${totals.r80}</td>
+          <td class="py-3 px-2 text-center">${totals.r70}</td>
+          <td class="py-3 px-2 text-center">${totals.r60}</td>
+          <td class="py-3 px-2 text-center">${totals.r50}</td>
+          <td class="py-3 px-2 text-center">${totals.r40}</td>
+          <td class="py-3 px-3 text-center text-navy">${totalPassPct.toFixed(2)}%</td>
+          <td class="py-3 px-3 text-center text-rose-600">${totalFailPct.toFixed(2)}%</td>
+        </tr>
+      `;
+    }
+
+    // Render / Update Chart.js Bar Chart
+    function renderChart(data) {
+      const ctx = document.getElementById('passRateChart').getContext('2d');
+      const labels = data.map(r => r.name);
+      const values = data.map(r => Number(r.passPct.toFixed(2)));
+
+      if (passRateChart) {
+        passRateChart.destroy();
+      }
+
+      passRateChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Pass Percentage (%)',
+            data: values,
+            backgroundColor: '#1A2E66',
+            hoverBackgroundColor: '#2A438C',
+            borderRadius: 6,
+            borderSkipped: false,
+            maxBarThickness: 46
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { top: 28, right: 8, left: 4, bottom: 4 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1A2E66',
+              titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+              bodyFont: { family: 'Inter', size: 12 },
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: ctx => ` Pass Rate: ${ctx.parsed.y.toFixed(2)}%`
+              }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'top',
+              offset: 4,
+              color: '#1A2E66',
+              font: {
+                family: 'Inter',
+                size: 11,
+                weight: '700'
+              },
+              formatter: value => `${value % 1 === 0 ? value.toFixed(0) : value.toFixed(2)}%`
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 110,
+              ticks: {
+                stepSize: 20,
+                color: '#64748B',
+                font: { family: 'Inter', size: 11 },
+                callback: value => value <= 100 ? `${value}%` : ''
+              },
+              grid: {
+                color: '#E2E8F0',
+                borderDash: [4, 4]
+              },
+              border: { display: false }
+            },
+            x: {
+              ticks: {
+                color: '#334155',
+                font: { family: 'Inter', size: 11, weight: '500' },
+                maxRotation: 35,
+                minRotation: 0
+              },
+              grid: { display: false },
+              border: { color: '#CBD5E1' }
+            }
+          }
+        }
+      });
+    }
+
+    // Render Class Highlights cards
+    function renderHighlights(data) {
+      const perfect = data.filter(r => r.attended > 0 && r.passPct === 100).map(r => r.name);
+      document.getElementById('hlPerfectSubjects').textContent = perfect.length > 0 ? perfect.join(', ') : 'None';
+
+      const topScoring = [...data].sort((a, b) => b.r90 - a.r90)[0];
+      document.getElementById('hlTopScoring').textContent = topScoring
+        ? `${topScoring.name} (${topScoring.code}) — ${topScoring.r90} students scored ≥ 90`
+        : 'N/A';
+
+      const sortedByFail = [...data].filter(r => r.failed > 0).sort((a, b) => a.passPct - b.passPct);
+      if (sortedByFail.length > 0) {
+        const lowest = sortedByFail[0];
+        document.getElementById('hlLowestPass').textContent = `${lowest.name} (${lowest.code}) — ${lowest.passPct.toFixed(2)}% (${lowest.failed} failures)`;
+        const others = sortedByFail.slice(1, 4).map(r => `${r.name} (${r.failed} failure${r.failed > 1 ? 's' : ''})`);
+        document.getElementById('hlOtherFocus').textContent = others.length > 0 ? others.join(', ') : 'None';
+      } else {
+        document.getElementById('hlLowestPass').textContent = 'No failures recorded';
+        document.getElementById('hlOtherFocus').textContent = 'None';
+      }
+    }
+
+    function updateDashboard() {
+      updateBrandingText();
+      const mapping = getSubjectMapping();
+      const enriched = currentData.map(row => {
+        const mappedName = mapping[String(row.code).toUpperCase()] || row.name || row.code;
+        return calculateMetrics({ ...row, name: mappedName });
+      });
+
+      renderKPIs(enriched);
+      renderChart(enriched);
+      renderTable(enriched, document.getElementById('searchInput').value);
+      renderHighlights(enriched);
+    }
+
+    // Parse uploaded Excel/CSV file with SheetJS
+    // Supports:
+    //   1) Multi-column University marks sheets (e.g., I_BCA_ISEM_25.xlsx) with 3 header rows & 4 sub-columns per subject (External, Internal, Total, Result)
+    //   2) Pre-aggregated summary sheets (Subject Code, Attended, Passed, Failed, mark ranges)
+    //   3) Single-column raw student marks sheets
+    function parseUploadedFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[firstSheetName];
+
+            const mapping = getSubjectMapping();
+            const minExternal = Number(document.getElementById('minExternalInput').value);
+            const minTotal = Number(document.getElementById('minTotalInput').value);
+            const extThreshold = isNaN(minExternal) ? 30 : minExternal;
+            const totThreshold = isNaN(minTotal) ? 40 : minTotal;
+
+            // --- STRATEGY 1: Detect Multi-Column University Marks Sheet (row-array scan) ---
+            const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            if (matrix && matrix.length >= 4) {
+              // Helper to safely parse numeric marks (handles "047", "061", blanks, "AB", "AAA", "-")
+              const parseMark = (val) => {
+                if (val === '' || val === null || val === undefined) return null;
+                const s = String(val).trim();
+                if (!s || /^(AB|ABS|AAA|NA|N\/A|-+)$/i.test(s)) return null;
+                const num = Number(s);
+                return Number.isFinite(num) ? num : null;
+              };
+
+              // 1) Detect the sub-header row (typically Row 3, index 2) containing multiple "External" cells
+              let extHeaderRowIdx = -1;
+              let extCols = [];
+              for (let r = 0; r < Math.min(6, matrix.length); r++) {
+                const row = matrix[r];
+                const found = [];
+                for (let c = 0; c < row.length; c++) {
+                  const label = String(row[c] || '').trim();
+                  if (/^external$/i.test(label) || /^ext$/i.test(label)) {
+                    found.push(c);
+                  }
+                }
+                if (found.length >= 2) {
+                  extHeaderRowIdx = r;
+                  extCols = found;
+                  break;
+                }
+              }
+
+              if (extHeaderRowIdx !== -1 && extCols.length >= 2) {
+                // 2) Collect non-empty subject codes from Row 1 (or the row above extHeaderRowIdx) starting at col 3
+                const codeRowIdx = extHeaderRowIdx >= 2 ? 0 : Math.max(0, extHeaderRowIdx - 1);
+                const codeRow = matrix[codeRowIdx] || [];
+                const rawCodes = [];
+                for (let c = 3; c < codeRow.length; c++) {
+                  const cellVal = String(codeRow[c] || '').trim().toUpperCase();
+                  if (cellVal && !/^(S\.?NO|REG(\s*NO)?|REGISTER\s*NO|ROLL\s*NO|NAME)$/i.test(cellVal)) {
+                    rawCodes.push(cellVal);
+                  }
+                }
+
+                // 3) Pair each subject code sequentially with each External block (fixes merged-cell 1-col offset!)
+                const subjectCols = extCols.map((extCol, idx) => ({
+                  code: rawCodes[idx] || `SUB${idx + 1}`,
+                  extCol,
+                  intCol: extCol + 1,
+                  totCol: extCol + 2,
+                  resCol: extCol + 3
+                }));
+
+                const dataStartRow = extHeaderRowIdx + 1;
+                const aggregated = [];
+
+                subjectCols.forEach(subj => {
+                  let attended = 0, passed = 0, failed = 0;
+                  let r90 = 0, r80 = 0, r70 = 0, r60 = 0, r50 = 0, r40 = 0;
+
+                  for (let r = dataStartRow; r < matrix.length; r++) {
+                    const row = matrix[r];
+                    if (!row || row.length === 0) continue;
+
+                    const extVal = parseMark(row[subj.extCol]);
+                    const intVal = parseMark(row[subj.intCol]);
+                    let totVal = parseMark(row[subj.totCol]);
+
+                    // A student is Attended if extVal !== null || totVal !== null
+                    if (extVal === null && totVal === null) continue;
+
+                    if (totVal === null && extVal !== null && intVal !== null) {
+                      totVal = extVal + intVal;
+                    }
+                    if (totVal === null) continue;
+
+                    attended++;
+                    const isPass = (extVal !== null ? extVal >= extThreshold : true) && (totVal >= totThreshold);
+
+                    if (isPass) {
+                      passed++;
+                      if (totVal >= 90) r90++;
+                      else if (totVal >= 80) r80++;
+                      else if (totVal >= 70) r70++;
+                      else if (totVal >= 60) r60++;
+                      else if (totVal >= 50) r50++;
+                      else r40++;
+                    } else {
+                      failed++;
+                    }
+                  }
+
+                  if (attended > 0) {
+                    aggregated.push({
+                      code: subj.code,
+                      name: mapping[subj.code] || subj.code,
+                      attended, passed, failed,
+                      r90, r80, r70, r60, r50, r40
+                    });
+                  }
+                });
+
+                if (aggregated.length > 0) {
+                  resolve(aggregated);
+                  return;
+                }
+              }
+            }
+
+            // --- STRATEGY 2: Pre-Aggregated Summary Sheet (JSON rows) ---
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            if (!rows || rows.length === 0) {
+              reject(new Error('The uploaded sheet appears to be empty.'));
+              return;
+            }
+
+            const keys = Object.keys(rows[0]);
+            const codeKey = keys.find(k => /subject\s*code|^code$/i.test(k.trim()));
+            const attendedKey = keys.find(k => /attended|appeared|total/i.test(k.trim()));
+
+            if (codeKey && attendedKey) {
+              const parsed = rows
+                .filter(r => String(r[codeKey]).trim() !== '')
+                .map(r => {
+                  const code = String(r[codeKey]).trim().toUpperCase();
+                  const nameKey = keys.find(k => /subject\s*name|^subject$|^name$/i.test(k.trim()));
+                  const passedKey = keys.find(k => /passed|^pass$/i.test(k.trim()));
+                  const failedKey = keys.find(k => /failed|^fail$/i.test(k.trim()));
+                  const r90Key = keys.find(k => />=\s*90|90\+/i.test(k.trim()));
+                  const r80Key = keys.find(k => /80/i.test(k.trim()));
+                  const r70Key = keys.find(k => /70/i.test(k.trim()));
+                  const r60Key = keys.find(k => /60/i.test(k.trim()));
+                  const r50Key = keys.find(k => /50/i.test(k.trim()));
+                  const r40Key = keys.find(k => /40/i.test(k.trim()));
+
+                  const attended = Number(r[attendedKey]) || 0;
+                  const passed = passedKey ? (Number(r[passedKey]) || 0) : attended;
+                  const failed = failedKey ? (Number(r[failedKey]) || 0) : Math.max(0, attended - passed);
+
+                  return {
+                    code,
+                    name: mapping[code] || (nameKey ? String(r[nameKey]).trim() : code),
+                    attended,
+                    passed,
+                    failed,
+                    r90: r90Key ? Number(r[r90Key]) || 0 : 0,
+                    r80: r80Key ? Number(r[r80Key]) || 0 : 0,
+                    r70: r70Key ? Number(r[r70Key]) || 0 : 0,
+                    r60: r60Key ? Number(r[r60Key]) || 0 : 0,
+                    r50: r50Key ? Number(r[r50Key]) || 0 : 0,
+                    r40: r40Key ? Number(r[r40Key]) || 0 : 0
+                  };
+                });
+
+              if (parsed.length > 0) {
+                resolve(parsed);
+                return;
+              }
+            }
+
+            // --- STRATEGY 3: Single-Column Raw Student Marks Sheet ---
+            const candidateCols = keys.filter(k => {
+              const upper = k.trim().toUpperCase();
+              if (mapping[upper]) return true;
+              if (/reg|roll|name|s\.?no|serial|id|dob|gender/i.test(k)) return false;
+              const numCount = rows.filter(r => r[k] !== '' && !isNaN(Number(r[k]))).length;
+              return numCount >= rows.length * 0.3;
+            });
+
+            if (candidateCols.length === 0) {
+              reject(new Error('Could not detect subject columns. Use Subject Code headers or an aggregated summary sheet.'));
+              return;
+            }
+
+            const aggregated = candidateCols.map(col => {
+              const code = col.trim().toUpperCase();
+              let attended = 0, passed = 0, failed = 0;
+              let r90 = 0, r80 = 0, r70 = 0, r60 = 0, r50 = 0, r40 = 0;
+
+              rows.forEach(r => {
+                const raw = r[col];
+                if (raw === '' || raw === null || raw === undefined) return;
+                const val = Number(raw);
+                if (isNaN(val)) return;
+
+                attended++;
+                if (val >= totThreshold) {
+                  passed++;
+                  if (val >= 90) r90++;
+                  else if (val >= 80) r80++;
+                  else if (val >= 70) r70++;
+                  else if (val >= 60) r60++;
+                  else if (val >= 50) r50++;
+                  else r40++;
+                } else {
+                  failed++;
+                }
+              });
+
+              return {
+                code,
+                name: mapping[code] || col.trim(),
+                attended, passed, failed,
+                r90, r80, r70, r60, r50, r40
+              };
+            }).filter(item => item.attended > 0);
+
+            if (aggregated.length === 0) {
+              reject(new Error('No numeric marks found in the detected subject columns.'));
+              return;
+            }
+
+            resolve(aggregated);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(new Error('Failed to read the uploaded file.'));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    // Export Table Data to CSV
+    function exportToCSV() {
+      const { dept, shift, cls, parts } = getClassMeta();
+      const mapping = getSubjectMapping();
+      const metaRows = [
+        `"Shri Shankarlal Sundarbai Shasun Jain College for Women"`
+      ];
+      if (parts.length > 0) {
+        const metaCols = [];
+        if (dept) metaCols.push(`"Department: ${dept.replace(/"/g, '""')}"`);
+        if (shift) metaCols.push(`"Shift: ${shift.replace(/"/g, '""')}"`);
+        if (cls) metaCols.push(`"Class: ${cls.replace(/"/g, '""')}"`);
+        metaRows.push(metaCols.join(','));
+      }
+      metaRows.push('');
+      const headers = [
+        'Subject Code', 'Subject Name', 'No. Attended', 'No. Passed', 'No. Failed',
+        '>=90', '80 to 90', '70-79%', '60-69%', '50-59%', '40-49%', 'Pass %', 'Fail %'
+      ];
+      const rows = currentData.map(row => {
+        const calc = calculateMetrics({
+          ...row,
+          name: mapping[String(row.code).toUpperCase()] || row.name
+        });
+        return [
+          calc.code,
+          `"${String(calc.name).replace(/"/g, '""')}"`,
+          calc.attended, calc.passed, calc.failed,
+          calc.r90, calc.r80, calc.r70, calc.r60, calc.r50, calc.r40,
+          `${calc.passPct.toFixed(2)}%`, `${calc.failPct.toFixed(2)}%`
+        ].join(',');
+      });
+      const csvContent = [...metaRows, headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = [dept, shift, cls].filter(Boolean).join('_').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      a.href = url;
+      a.download = safeName ? `University_Result_Analysis_${safeName}.csv` : 'University_Result_Analysis.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported successfully!', 'success');
+    }
+
+    // Helper: Get logo image as base64 data URL & dimensions for ExcelJS
+    async function getLogoImageForExcel() {
+      if (uploadedLogoDataUrl) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 215, maxH = 82;
+            const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+            resolve({
+              base64: uploadedLogoDataUrl,
+              extension: uploadedLogoExt === 'jpg' ? 'jpeg' : uploadedLogoExt,
+              width: Math.round(img.width * scale),
+              height: Math.round(img.height * scale)
+            });
+          };
+          img.onerror = () => resolve(null);
+          img.src = uploadedLogoDataUrl;
+        });
+      }
+      // Draw a clean white-background SHASUN placeholder crest if no custom logo uploaded
+      const c = document.createElement('canvas');
+      c.width = 215;
+      c.height = 82;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#1A2E66';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+      ctx.fillStyle = '#1A2E66';
+      ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SHASUN', c.width / 2, 34);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 10px Arial, sans-serif';
+      ctx.fillText('COLLEGE FOR WOMEN', c.width / 2, 56);
+      return { base64: c.toDataURL('image/png'), extension: 'png', width: 215, height: 82 };
+    }
+
+    // Helper: Capture the Pass % Bar Chart onto a white-background PNG for ExcelJS
+    function getChartPngDataUrl() {
+      const srcCanvas = document.getElementById('passRateChart');
+      const w = 1040, h = 420;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const ctx = off.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#1A2E66';
+      ctx.font = 'bold 18px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Subject-Wise Pass Percentage (%)', w / 2, 30);
+
+      if (srcCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+        const padX = 24, topY = 46, padB = 18;
+        const drawW = w - padX * 2;
+        const drawH = h - topY - padB;
+        ctx.drawImage(srcCanvas, padX, topY, drawW, drawH);
+      }
+      return off.toDataURL('image/png');
+    }
+
+    // Export Table Data, Logo & Graph to Excel (.xlsx) using ExcelJS
+    async function exportToExcel() {
+      if (typeof ExcelJS === 'undefined') {
+        showToast('ExcelJS library is still loading. Please try again.', 'error');
+        return;
+      }
+      try {
+        const { dept, shift, cls, parts, label } = getClassMeta();
+        const mapping = getSubjectMapping();
+        const minExt = Number(document.getElementById('minExternalInput').value) || 30;
+        const minTot = Number(document.getElementById('minTotalInput').value) || 40;
+        const enriched = currentData.map(row => calculateMetrics({
+          ...row,
+          name: mapping[String(row.code).toUpperCase()] || row.name
+        }));
+        const maxStudents = enriched.reduce((m, r) => Math.max(m, r.attended), 0);
+
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'University Result Analysis Dashboard';
+        workbook.created = new Date();
+
+        // --- SHEET 1: Result Analysis ---
+        const ws = workbook.addWorksheet('Result Analysis', {
+          views: [{ state: 'frozen', ySplit: 5, showGridLines: true }],
+          pageSetup: {
+            orientation: 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            paperSize: 9,
+            margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.25, footer: 0.25 }
+          }
+        });
+
+        ws.columns = [
+          { key: 'code', width: 15 },
+          { key: 'name', width: 28 },
+          { key: 'attended', width: 13 },
+          { key: 'passed', width: 12 },
+          { key: 'failed', width: 12 },
+          { key: 'r90', width: 9 },
+          { key: 'r80', width: 11 },
+          { key: 'r70', width: 10 },
+          { key: 'r60', width: 10 },
+          { key: 'r50', width: 10 },
+          { key: 'r40', width: 10 },
+          { key: 'passPct', width: 13 },
+          { key: 'failPct', width: 13 }
+        ];
+
+        // Banner Rows (1-3) next to Logo (A1:C3)
+        ws.getRow(1).height = 28;
+        ws.getRow(2).height = 24;
+        ws.getRow(3).height = 20;
+        ws.getRow(4).height = 10;
+
+        ws.mergeCells('D1:M1');
+        ws.getCell('D1').value = 'SHRI SHANKARLAL SUNDARBAI SHASUN JAIN COLLEGE FOR WOMEN';
+        ws.getCell('D1').font = { name: 'Calibri', size: 14, bold: true, color: { argb: 'FF1A2E66' } };
+        ws.getCell('D1').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws.mergeCells('D2:M2');
+        ws.getCell('D2').value = parts.length > 0 ? `University Result Analysis – ${label}` : 'University Result Analysis';
+        ws.getCell('D2').font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF1E293B' } };
+        ws.getCell('D2').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        ws.mergeCells('D3:M3');
+        ws.getCell('D3').value = `Pass Condition: External >= ${minExt} AND Total >= ${minTot} | Total Students: ${maxStudents}`;
+        ws.getCell('D3').font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF475569' } };
+        ws.getCell('D3').alignment = { vertical: 'middle', horizontal: 'center' };
+
+        // Embed Logo in A1:C3
+        const logoInfo = await getLogoImageForExcel();
+        if (logoInfo && logoInfo.base64) {
+          const logoId = workbook.addImage({
+            base64: logoInfo.base64,
+            extension: logoInfo.extension
+          });
+          ws.addImage(logoId, {
+            tl: { col: 0, row: 0 },
+            ext: { width: logoInfo.width, height: logoInfo.height }
+          });
+        }
+
+        // Row 5: Styled Header Row (Navy #1A2E66, white bold text)
+        const headers = [
+          'Subject Code', 'Subject Name', 'No. Attended', 'No. Passed', 'No. Failed',
+          '>=90', '80 to 90', '70-79%', '60-69%', '50-59%', '40-49%', 'Pass %', 'Fail %'
+        ];
+        const headerRow = ws.getRow(5);
+        headerRow.values = headers;
+        headerRow.height = 28;
+        const thinBorder = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+        headerRow.eachCell((cell) => {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A2E66' } };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          cell.border = thinBorder;
+        });
+
+        // Data Rows with zebra striping & live Excel formulas
+        const startDataRow = 6;
+        enriched.forEach((calc, idx) => {
+          const rIdx = startDataRow + idx;
+          const row = ws.getRow(rIdx);
+          row.values = [
+            calc.code, calc.name, calc.attended, calc.passed, calc.failed,
+            calc.r90, calc.r80, calc.r70, calc.r60, calc.r50, calc.r40,
+            { formula: `IF(C${rIdx}>0,D${rIdx}/C${rIdx},0)` },
+            { formula: `IF(C${rIdx}>0,E${rIdx}/C${rIdx},0)` }
+          ];
+          row.height = 21;
+          const isEven = idx % 2 === 1;
+          row.eachCell((cell, colNum) => {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: isEven ? 'FFF8FAFC' : 'FFFFFFFF' }
+            };
+            cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF1E293B' } };
+            cell.border = thinBorder;
+            if (colNum === 1) {
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1A2E66' } };
+            } else if (colNum === 2) {
+              cell.alignment = { vertical: 'middle', horizontal: 'left' };
+            } else if (colNum === 12 || colNum === 13) {
+              cell.numFmt = '0.00%';
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+              if (colNum === 12) {
+                cell.font = {
+                  name: 'Calibri', size: 10, bold: true,
+                  color: { argb: calc.passPct === 100 ? 'FF15803D' : (calc.passPct >= 90 ? 'FFB45309' : 'FFBE123C') }
+                };
+              }
+            } else {
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            }
+          });
+        });
+
+        // TOTAL / AVG Summary Row with SUM formulas
+        const endDataRow = startDataRow + enriched.length - 1;
+        const totalRowIdx = endDataRow + 1;
+        const totalRow = ws.getRow(totalRowIdx);
+        totalRow.values = [
+          'TOTAL / AVG', 'All Subjects',
+          { formula: `SUM(C${startDataRow}:C${endDataRow})` },
+          { formula: `SUM(D${startDataRow}:D${endDataRow})` },
+          { formula: `SUM(E${startDataRow}:E${endDataRow})` },
+          { formula: `SUM(F${startDataRow}:F${endDataRow})` },
+          { formula: `SUM(G${startDataRow}:G${endDataRow})` },
+          { formula: `SUM(H${startDataRow}:H${endDataRow})` },
+          { formula: `SUM(I${startDataRow}:I${endDataRow})` },
+          { formula: `SUM(J${startDataRow}:J${endDataRow})` },
+          { formula: `SUM(K${startDataRow}:K${endDataRow})` },
+          { formula: `IF(C${totalRowIdx}>0,D${totalRowIdx}/C${totalRowIdx},0)` },
+          { formula: `IF(C${totalRowIdx}>0,E${totalRowIdx}/C${totalRowIdx},0)` }
+        ];
+        totalRow.height = 24;
+        totalRow.eachCell((cell, colNum) => {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF2FA' } };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF1A2E66' } };
+          cell.border = {
+            top: { style: 'medium', color: { argb: 'FF1A2E66' } },
+            bottom: { style: 'double', color: { argb: 'FF1A2E66' } },
+            left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+            right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+          };
+          cell.alignment = { vertical: 'middle', horizontal: colNum === 2 ? 'left' : 'center' };
+          if (colNum === 12 || colNum === 13) cell.numFmt = '0.00%';
+        });
+
+        // Embed Pass % Bar Chart Image below the table starting at row 20 (A20)
+        const chartPng = getChartPngDataUrl();
+        const chartId = workbook.addImage({
+          base64: chartPng,
+          extension: 'png'
+        });
+        const chartRowZeroIndexed = Math.max(19, totalRowIdx + 1);
+        ws.addImage(chartId, {
+          tl: { col: 0, row: chartRowZeroIndexed },
+          ext: { width: 920, height: 370 }
+        });
+
+        // --- SHEET 2: Class Highlights ---
+        const wsHighlights = workbook.addWorksheet('Class Highlights');
+        wsHighlights.columns = [
+          { key: 'category', width: 34 },
+          { key: 'details', width: 72 }
+        ];
+        wsHighlights.mergeCells('A1:B1');
+        wsHighlights.getCell('A1').value = parts.length > 0 ? `Class Highlights — ${label}` : 'Class Highlights — University Result Analysis';
+        wsHighlights.getCell('A1').font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+        wsHighlights.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A2E66' } };
+        wsHighlights.getCell('A1').alignment = { vertical: 'middle', horizontal: 'center' };
+        wsHighlights.getRow(1).height = 28;
+
+        const hlHeader = wsHighlights.getRow(3);
+        hlHeader.values = ['Metric / Category', 'Details'];
+        hlHeader.height = 26;
+        hlHeader.eachCell(cell => {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1A2E66' } };
+          cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.border = thinBorder;
+          cell.alignment = { vertical: 'middle', horizontal: 'left' };
+        });
+
+        const totalAttendedAll = enriched.reduce((s, r) => s + r.attended, 0);
+        const totalPassedAll = enriched.reduce((s, r) => s + r.passed, 0);
+        const overallPassStr = totalAttendedAll > 0 ? `${((totalPassedAll / totalAttendedAll) * 100).toFixed(2)}%` : '0.00%';
+        const perfect = enriched.filter(r => r.attended > 0 && r.passPct === 100).map(r => r.name);
+        const topScoring = [...enriched].sort((a, b) => b.r90 - a.r90)[0];
+        const sortedByFail = [...enriched].filter(r => r.failed > 0).sort((a, b) => a.passPct - b.passPct);
+        const lowestText = sortedByFail.length > 0
+          ? `${sortedByFail[0].name} (${sortedByFail[0].code}) — ${sortedByFail[0].passPct.toFixed(2)}% (${sortedByFail[0].failed} failures)`
+          : 'No failures recorded';
+        const otherFocusText = sortedByFail.length > 1
+          ? sortedByFail.slice(1, 4).map(r => `${r.name} (${r.failed} failure${r.failed > 1 ? 's' : ''})`).join(', ')
+          : 'None';
+
+        const hlRows = [
+          ...(parts.length > 0 ? [['Department / Shift / Class', label]] : []),
+          ['Total Students in Class', `${maxStudents}`],
+          ['Total Subjects Analyzed', `${enriched.length}`],
+          ['Overall Pass Percentage', `${overallPassStr} (${totalPassedAll} / ${totalAttendedAll} subject entries)`],
+          ['100% Pass Rate Subjects', perfect.length > 0 ? perfect.join(', ') : 'None'],
+          ['Top-Scoring Subject (>= 90)', topScoring ? `${topScoring.name} (${topScoring.code}) — ${topScoring.r90} students scored >= 90` : 'N/A'],
+          ['Lowest Pass Percentage Subject', lowestText],
+          ['Other Subjects Needing Focus', otherFocusText],
+          ['Pass Condition Used', `External >= ${minExt} AND Total >= ${minTot}`]
+        ];
+        hlRows.forEach((dataRow, i) => {
+          const r = wsHighlights.getRow(4 + i);
+          r.values = dataRow;
+          r.height = 24;
+          const isEven = i % 2 === 1;
+          r.eachCell((cell, colNum) => {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isEven ? 'FFF8FAFC' : 'FFFFFFFF' } };
+            cell.border = thinBorder;
+            cell.font = { name: 'Calibri', size: 10, bold: colNum === 1, color: { argb: colNum === 1 ? 'FF1A2E66' : 'FF1E293B' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+          });
+        });
+
+        // Write buffer and save using File System Access API (Save As dialog) or fallback
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const safeFileSlug = parts.join('_').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+        const fileName = safeFileSlug ? `${safeFileSlug}_Result_Analysis.xlsx` : 'University_Result_Analysis.xlsx';
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{
+                description: 'Excel Workbook (*.xlsx)',
+                accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+              }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            showToast('Excel (.xlsx) saved to your selected folder!', 'success');
+            return;
+          } catch (pickerErr) {
+            if (pickerErr && pickerErr.name === 'AbortError') {
+              showToast('Save cancelled.', 'info');
+              return;
+            }
+            console.warn('showSaveFilePicker failed, falling back to standard download:', pickerErr);
+          }
+        }
+
+        // Fallback standard Blob download
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Excel (.xlsx) exported with embedded logo, graph & live formulas!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to export Excel file: ' + (err.message || err), 'error');
+      }
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      updateDashboard();
+
+      // Custom Logo Upload Preview
+      document.getElementById('logoUploadInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const mime = (file.type || '').toLowerCase();
+        if (mime.includes('jpeg') || mime.includes('jpg')) uploadedLogoExt = 'jpeg';
+        else uploadedLogoExt = 'png';
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          uploadedLogoDataUrl = ev.target.result;
+          document.getElementById('collegeLogoImg').src = ev.target.result;
+          showToast('Custom college logo updated & ready for Excel export!', 'success');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Drag-and-drop & File Picker
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+      const uploadedFileName = document.getElementById('uploadedFileName');
+
+      async function handleFileSelection(file) {
+        if (!file) return;
+        pendingFile = file;
+        uploadedFileName.textContent = `Parsing: ${file.name}...`;
+        uploadedFileName.classList.remove('hidden');
+        document.getElementById('statusText').textContent = `Parsing "${file.name}"...`;
+
+        try {
+          const parsed = await parseUploadedFile(file);
+          currentData = parsed;
+          uploadedFileName.textContent = `Loaded: ${file.name}`;
+          document.getElementById('activeDatasetBadge').innerHTML = `
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            Uploaded: ${file.name}
+          `;
+          document.getElementById('statusText').textContent = `Analysis complete for "${file.name}" (${currentData.length} subjects).`;
+          updateDashboard();
+          showToast(`Parsed ${currentData.length} subjects from "${file.name}"!`, 'success');
+        } catch (err) {
+          uploadedFileName.textContent = `Error: ${file.name}`;
+          document.getElementById('statusText').textContent = err.message || 'Failed to parse uploaded file.';
+          showToast(err.message || 'Error parsing file.', 'error');
+        }
+      }
+
+      dropZone.addEventListener('click', (e) => {
+        if (e.target !== fileInput) {
+          fileInput.click();
+        }
+      });
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drop-zone-active');
+      });
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('drop-zone-active');
+      });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drop-zone-active');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          handleFileSelection(file);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          handleFileSelection(file);
+        }
+      });
+
+      // Analyze Results Button
+      document.getElementById('runAnalysisBtn').addEventListener('click', async () => {
+        if (pendingFile) {
+          await handleFileSelection(pendingFile);
+        } else {
+          updateDashboard();
+          document.getElementById('statusText').textContent = `Applied updated subject code mappings to active dataset (${currentData.length} subjects).`;
+          showToast('Dashboard refreshed with updated mappings!', 'success');
+        }
+      });
+
+      // Reset to Sample Data Button
+      document.getElementById('resetSampleBtn').addEventListener('click', () => {
+        pendingFile = null;
+        fileInput.value = '';
+        uploadedFileName.classList.add('hidden');
+        currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        document.getElementById('searchInput').value = '';
+        document.getElementById('activeDatasetBadge').innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full bg-navy"></span>
+          Sample Data: I_BCA_ISEM_25
+        `;
+        document.getElementById('statusText').textContent = 'Reset to pre-loaded default dataset (I_BCA_ISEM_25, 12 subjects).';
+        updateDashboard();
+        showToast('Restored default I_BCA_ISEM_25 sample data.', 'info');
+      });
+
+      // Search Filter
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        const mapping = getSubjectMapping();
+        const enriched = currentData.map(row => calculateMetrics({
+          ...row,
+          name: mapping[String(row.code).toUpperCase()] || row.name
+        }));
+        renderTable(enriched, e.target.value);
+      });
+
+      // Live branding updates for Department, Shift & Class inputs
+      ['departmentNameInput', 'shiftInput', 'classNameInput'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateBrandingText);
+      });
+
+      // Export & Print
+      document.getElementById('exportCsvBtn').addEventListener('click', exportToCSV);
+      document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+      document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
+    });
+  </script>
+</body>
+</html>
